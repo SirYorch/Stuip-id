@@ -1,2 +1,39 @@
+# JavaScript dependencies
+node_modules/
+
+# Generated builds and test output
+dist/
+build/
+out/
+coverage/
+
+# Compiled C artifacts
+*.bin
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.dylib
+*.exe
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and crash dumps
+*.log
+core
+core.*
+
+# Editor and operating-system files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+
 servers
-server.pid
+test
