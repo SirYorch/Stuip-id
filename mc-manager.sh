@@ -19,6 +19,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MINECRAFT_DIR="$SCRIPT_DIR/minecraft"
 SERVERS_DIR="$SCRIPT_DIR/servers"
 
+# Reutilizar la interfaz del menú principal sin ejecutar su bucle.
+source "$SCRIPT_DIR/mainMenu.sh"
+NC="$RESET"
+
 # Asegurar que el directorio de servidores existe
 mkdir -p "$SERVERS_DIR"
 
@@ -758,43 +762,83 @@ if [ -n "$func_arg" ]; then
         exit 1
     fi
 else
-    # Si se ejecuta sin parámetros, mostrar el panel de control interactivo
-    while true; do
-        echo -e "\n${BLUE}=========================================${NC}"
-        echo -e "${BLUE}=== Stuip-id Minecraft Server Control ===${NC}"
-        echo -e "${BLUE}=========================================${NC}"
-        echo "1) Crear Servidor"
-        echo "2) Administrar Servidor (server.properties)"
-        echo "3) Listar Servidores"
-        echo "4) Iniciar Servidor"
-        echo "5) Detener Servidor"
-        echo "6) Reiniciar Servidor"
-        echo "7) Status de Servidor (Detalles y logs)"
-        echo "8) Borrar Servidor"
-        echo "9) Enviar comando de consola"
-        echo "10) Healthcheck"
-        echo "11) Salir"
-        echo -e "${BLUE}=========================================${NC}"
-        read -rp "Seleccione una opción: " main_opt
-        
-        case "$main_opt" in
-            1) crear_servidor ;;
-            2) administrar_servidor ;;
-            3) listar_servidor ;;
-            4) iniciar ;;
-            5) detener ;;
-            6) reiniciar ;;
-            7) status ;;
-            8) borrar_servidor ;;
-            9) 
+    MENU_OPTIONS=(
+        "Crear servidor"
+        "Administrar propiedades"
+        "Listar servidores"
+        "Iniciar servidor"
+        "Detener servidor"
+        "Reiniciar servidor"
+        "Ver estado y logs"
+        "Borrar servidor"
+        "Enviar comando"
+        "Healthcheck"
+        "Salir"
+    )
+    SELECTED=0
+
+    draw_menu() {
+        draw_separator
+        draw_line "${BOLD}${CYAN}CONTROL DE MINECRAFT${RESET}"
+        draw_line ""
+        for i in "${!MENU_OPTIONS[@]}"; do
+            if [[ $i -eq $SELECTED ]]; then
+                draw_line "${GREEN}  > ${BOLD}${MENU_OPTIONS[$i]}${RESET}"
+            else
+                draw_line "    ${MENU_OPTIONS[$i]}"
+            fi
+        done
+        draw_line ""
+        draw_line "${BOLD}${CYAN}RESUMEN${RESET}"
+        draw_line ""
+        local server_count=0
+        local active_count=0
+        for d in "$SERVERS_DIR"/*; do
+            if [[ -d "$d" ]]; then
+                ((server_count++))
+                is_running "$(basename "$d")" && ((active_count++))
+            fi
+        done
+        draw_line "Servidores: ${WHITE}$server_count${RESET}"
+        draw_line "Activos:    ${GREEN}$active_count${RESET}"
+        draw_line "Directorio: ${GRAY}$SERVERS_DIR${RESET}"
+        draw_line ""
+    }
+
+    run_selected() {
+        clear
+        case "$SELECTED" in
+            0) crear_servidor ;;
+            1) administrar_servidor ;;
+            2) listar_servidor ;;
+            3) iniciar ;;
+            4) detener ;;
+            5) reiniciar ;;
+            6) status ;;
+            7) borrar_servidor ;;
+            8)
                 read -rp "Ingrese el comando de Minecraft (ej: op SirYorch): " cmd_input
-                if [ -n "$cmd_input" ]; then
-                    enviar_comando "$cmd_input"
-                fi
+                [[ -n "$cmd_input" ]] && enviar_comando "$cmd_input"
                 ;;
-            10) healthcheck ;;
-            11) echo -e "${GREEN}¡Saliendo!${NC}"; break ;;
-            *) echo -e "${RED}Opción no válida.${NC}" ;;
+            9) healthcheck ;;
+            10) return 1 ;;
+        esac
+        printf '\n%sPulsa cualquier tecla para volver al menú...%s' "$GRAY" "$RESET"
+        read -rsn1
+        return 0
+    }
+
+    tput civis
+    trap 'tput cnorm; clear; exit 0' EXIT
+    trap 'tput cnorm; clear; exit 130' INT
+    while true; do
+        draw_screen
+        key=$(read_key)
+        case "$key" in
+            UP) ((SELECTED--)); ((SELECTED < 0)) && SELECTED=$((${#MENU_OPTIONS[@]} - 1)) ;;
+            DOWN) ((SELECTED++)); ((SELECTED >= ${#MENU_OPTIONS[@]})) && SELECTED=0 ;;
+            ENTER) run_selected || break ;;
+            q|Q) break ;;
         esac
     done
 fi
