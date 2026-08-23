@@ -33,7 +33,8 @@ core.*
 *.swp
 *.swo
 .DS_Store
+*:Zone.Identifier
 
-
-servers
-test
+servers/
+server.pid
+minecraft/*.jar

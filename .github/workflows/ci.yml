@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:bare
+      - run: npm run make
+      - uses: actions/upload-artifact@v4
+        with:
+          name: STUIP-ID-linux-x64
+          path: out/linux-x64/STUIP-ID/STUIP-ID
+          if-no-files-found: error

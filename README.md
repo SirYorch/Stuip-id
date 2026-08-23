@@ -1,19 +1,101 @@
-# Stuip-id
+# STUIP-ID
 
-Server - TUI - Pear -- In Development
+STUIP-ID is a terminal P2P manager for creating and operating self-hosted game
+servers. It runs on [Bare](https://bare.pears.com/) and connects peers through
+Hyperswarm without accepting arbitrary remote shell commands.
 
-Stuip-id is a terminal based interface that allows to create, manage, deploy, and delete game servers
+The current implementation manages Minecraft servers on Linux. See
+[`STUIP.md`](STUIP.md) for the commands and protocol workflow.
 
-Working with PEAR by holepunch the P2P company.
+## Local development
 
-We are using pear on a CLI based environment on client and server side, with the intention to can create at the moment:
+Requirements: Node.js/npm for dependency installation, Bare for execution,
+Bash, Java, `curl`, `jq`, and optionally `tmux` for Minecraft server sessions.
 
-- Minecraft Servers
-- Terraria Servers
+On Fedora/WSL:
 
-The server installed interface contains the files and deploy a id which will allow a peer to peer connection between the clients and the server
+```sh
+sudo dnf install -y gcc-c++ cmake ninja-build openssl-devel curl jq tmux
+```
 
-Everything is automated for you
-all you have to do, is download, install and execute your server is done, and you can connect from every place with a fast peer to peer connection.
+```sh
+npm ci
+npm start -- my-private-room
+```
 
+Use the same private room name on the peers that should discover one another.
+The room controls discovery and must be an unguessable shared secret. Generate
+one instead of using a human-readable example:
 
+```sh
+openssl rand -hex 32
+```
+
+## Pear distribution (v3)
+
+Pear v3 installs applications by their full, stable `pear://` key. Human-readable
+aliases such as `pear://STUIP-ID` are no longer supported. The final command will
+therefore have this form:
+
+```sh
+pear install pear://b3zpbzqym5qja8woipdyzayh9fswr8cfo8wfnz5bx553rpnk6wpo
+```
+
+`STUIP-ID` is the installed executable and the z32 key identifies its permanent
+release line.
+
+Run it with the same high-entropy room on the authorized peers:
+
+```sh
+STUIP-ID <private-room>
+```
+
+Before creating a Minecraft server, read the
+[Minecraft EULA](https://aka.ms/MinecraftEULA). If you accept it, launch the host
+peer explicitly with:
+
+```sh
+STUIP_ACCEPT_MINECRAFT_EULA=TRUE STUIP-ID <private-room>
+```
+
+Before the first production release:
+
+1. Run `npm test` and `npm run test:bare`.
+2. Run `npm run release:build`.
+3. Inspect with `pear stage --dry-run <link> ./dist`.
+4. Publish with `pear stage <link> ./dist`.
+5. Keep at least one trusted machine running `pear seed <link>`.
+6. Verify installation on a clean Linux machine with the command above.
+
+Minecraft and Forge JARs are not redistributed. STUIP-ID downloads a requested,
+allowlisted template from Mojang or Forge on first use; Vanilla downloads are
+checked against Mojang's published SHA-1.
+
+Do not create a new key for every version. Increment `version`, publish to the
+same release line, and keep it seeded so installed copies receive updates.
+
+## Current platform scope
+
+The manager invokes `mc-manager.sh` and Linux utilities, so the present release
+target is Linux. Windows and macOS installers should not be advertised until the
+server-management layer has platform-specific implementations.
+
+## WSL availability
+
+Hyperswarm handles peer discovery and NAT traversal, so STUIP-ID does not need an
+HTTP server, domain, or router port-forward for its P2P control channel. WSL and
+the Windows host must remain running for this machine to seed the release or host
+a Minecraft server.
+
+To keep the release downloadable, install the included user service:
+
+```sh
+mkdir -p ~/.config/systemd/user
+cp deploy/stuip-id-seeder.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now stuip-id-seeder.service
+```
+
+If `systemctl --user` is unavailable in WSL, enable systemd in `/etc/wsl.conf`,
+restart WSL from PowerShell with `wsl --shutdown`, and rerun the commands. A VPS
+or GitHub-based Pear publishing is preferable when 24/7 availability is needed.

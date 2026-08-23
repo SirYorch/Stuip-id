@@ -1,11 +1,12 @@
 import fs from 'bare-fs'
 import { fileURLToPath } from 'bare-url'
 import { spawn } from 'bare-subprocess'
+import process from 'bare-process'
 import { actionArguments, validateActionRequest } from './stuip-actions.mjs'
 
 const DEFAULT_TIMEOUT_MS = 15_000
 const DEFAULT_MAX_OUTPUT_BYTES = 48 * 1024
-const DEFAULT_SCRIPT_PATH = fileURLToPath(new URL('./mc-manager.sh', import.meta.url))
+const DEFAULT_SCRIPT_PATH = process.env.STUIP_MANAGER_SCRIPT || fileURLToPath(new URL('./mc-manager.sh', import.meta.url))
 
 function appendLimited (current, chunk, remainingBytes) {
   if (remainingBytes <= 0) return current

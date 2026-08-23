@@ -35,10 +35,10 @@ function getServerPort(serverId) {
   return 25565
 }
 
-const room = process.argv[2]
+const room = process.env.STUIP_ROOM || process.argv[2]
 
 if (!room) {
-  console.error('Usage: bare peer.mjs <room-name>')
+  console.error('Usage: STUIP-ID <room-name>')
   process.exit(1)
 }
 
@@ -652,8 +652,9 @@ async function shutdown() {
 
   await swarm.destroy()
 
-  process.exit(0)
+  Bare.exit(0)
 }
 
 process.on('SIGINT', shutdown)
 process.on('SIGTSTP', shutdown)
+process.on('SIGTERM', shutdown)

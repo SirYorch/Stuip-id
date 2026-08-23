@@ -1,6 +1,6 @@
-# Stuip-id
+# STUIP-ID
 
-Stuip-id runs on Bare and sends structured server-management intentions over
+STUIP-ID runs on Bare and sends structured server-management intentions over
 Hyperswarm. Remote peers never provide a shell command.
 
 ## Run two peers
@@ -89,7 +89,7 @@ accepted.
 ```text
 /list peer1
 /config peer1 server01 motd My home server
-/command peer1 server01 say Hello from Stuip-id
+/command peer1 server01 say Hello from STUIP-ID
 /health peer1
 /delete peer1 server01
 /quit

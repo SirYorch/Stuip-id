@@ -1,0 +1,13 @@
+[Unit]
+Description=STUIP-ID Pear release seeder
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/pear seed pear://b3zpbzqym5qja8woipdyzayh9fswr8cfo8wfnz5bx553rpnk6wpo
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target
