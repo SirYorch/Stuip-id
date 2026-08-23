@@ -22,7 +22,8 @@ const remoteStreams = new Map() // streamId -> { socket, peerId }
 
 function getServerPort(serverId) {
   try {
-    const serversDir = fileURLToPath(new URL('./servers', import.meta.url))
+    const dataDir = process.env.STUIP_DATA_DIR || fileURLToPath(new URL('.', import.meta.url))
+    const serversDir = path.join(dataDir, 'servers')
     const propertiesPath = path.join(serversDir, serverId, 'server.properties')
     const content = fs.readFileSync(propertiesPath, 'utf8')
     const match = content.match(/^server-port=(\d+)/m)

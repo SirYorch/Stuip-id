@@ -12,6 +12,12 @@ The current implementation manages Minecraft servers on Linux. See
 Requirements: Node.js/npm for dependency installation, Bare for execution,
 Bash, Java, `curl`, `jq`, and optionally `tmux` for Minecraft server sessions.
 
+On CachyOS/Arch Linux:
+
+```sh
+sudo pacman -S --needed base-devel cmake ninja openssl curl jq jdk21-openjdk tmux
+```
+
 On Fedora/WSL:
 
 ```sh
@@ -38,7 +44,7 @@ aliases such as `pear://STUIP-ID` are no longer supported. The final command wil
 therefore have this form:
 
 ```sh
-pear install pear://b3zpbzqym5qja8woipdyzayh9fswr8cfo8wfnz5bx553rpnk6wpo
+pear install pear://sj1448yk9p4wg9rzffabfyy9de3hhufepur1pek8pw4nk73gik7y
 ```
 
 `STUIP-ID` is the installed executable and the z32 key identifies its permanent
@@ -62,10 +68,14 @@ Before the first production release:
 
 1. Run `npm test` and `npm run test:bare`.
 2. Run `npm run release:build`.
-3. Inspect with `pear stage --dry-run <link> ./dist`.
-4. Publish with `pear stage <link> ./dist`.
-5. Keep at least one trusted machine running `pear seed <link>`.
-6. Verify installation on a clean Linux machine with the command above.
+3. Inspect with `pear stage --dry-run pear://sj1448yk9p4wg9rzffabfyy9de3hhufepur1pek8pw4nk73gik7y ./dist`.
+4. Publish with `pear stage pear://sj1448yk9p4wg9rzffabfyy9de3hhufepur1pek8pw4nk73gik7y ./dist`.
+5. Keep at least one trusted machine running `pear seed pear://sj1448yk9p4wg9rzffabfyy9de3hhufepur1pek8pw4nk73gik7y`.
+6. Verify installation on a clean Linux x64 machine with the command above.
+
+The Pear writer key lives in the local Pear data directory; it is not stored in
+Git. Back up the CachyOS user data before moving release duties to another
+machine. Losing it means the stable link can no longer be updated.
 
 Minecraft and Forge JARs are not redistributed. STUIP-ID downloads a requested,
 allowlisted template from Mojang or Forge on first use; Vanilla downloads are

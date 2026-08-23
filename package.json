@@ -2,8 +2,10 @@
   "name": "STUIP-ID",
   "productName": "STUIP-ID",
   "version": "1.0.1",
-  "upgrade": "pear://b3zpbzqym5qja8woipdyzayh9fswr8cfo8wfnz5bx553rpnk6wpo",
+  "upgrade": "pear://sj1448yk9p4wg9rzffabfyy9de3hhufepur1pek8pw4nk73gik7y",
   "description": "Terminal P2P manager for self-hosted game servers",
+  "author": "SirYorch",
+  "license": "UNLICENSED",
   "main": "bin.mjs",
   "bin": "bin.mjs",
   "scripts": {
