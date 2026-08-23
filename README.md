@@ -18,7 +18,7 @@ On CachyOS/Arch Linux:
 sudo pacman -S --needed base-devel cmake ninja openssl curl jq jdk21-openjdk tmux
 ```
 
-On Fedora/WSL:
+On Fedora:
 
 ```sh
 sudo dnf install -y gcc-c++ cmake ninja-build openssl-devel curl jq tmux
@@ -64,6 +64,119 @@ peer explicitly with:
 STUIP_ACCEPT_MINECRAFT_EULA=TRUE STUIP-ID <private-room>
 ```
 
+## Interactive commands
+
+Start STUIP-ID on every authorized Linux machine with the same private room.
+The machine that will create and run Minecraft servers must accept the EULA as
+shown above. Once the peers connect, use `/peers` to see their IDs and local
+aliases (`peer1`, `peer2`, ...). A full peer ID, an unambiguous ID prefix, or an
+alias can be used in the commands below.
+
+### Peers and chat
+
+```text
+/peers
+Hello, peers!
+/quit
+```
+
+`/peers` lists connected peers. Any line that does not begin with a recognized
+command is sent as a chat message. `/quit` closes STUIP-ID cleanly.
+
+### Create and manage servers
+
+```text
+/create peer1 server01 minecraft
+/list peer1
+/status peer1 server01
+/start peer1 server01
+/restart peer1 server01
+/stop peer1 server01
+/delete peer1 server01
+```
+
+`/delete` permanently deletes the selected server. Server IDs may contain only
+letters, numbers, `_`, and `-`.
+
+Available template aliases:
+
+| Alias | Minecraft distribution |
+| --- | --- |
+| `minecraft`, `vanilla`, `minecraft121` | Vanilla 1.21.1 |
+| `minecraft120` | Vanilla 1.20.1 |
+| `forge`, `forge121` | Forge 1.21.1 |
+| `forge120` | Forge 1.20.1 |
+
+The receiving peer downloads an allowlisted template when it is first needed.
+
+### Players and Minecraft console
+
+```text
+/command peer1 server01 list
+/command peer1 server01 say Hello from STUIP-ID
+/command peer1 server01 whitelist list
+/command peer1 server01 op PlayerName
+```
+
+Use the Minecraft `list` command to see the online players. Remote console
+access is restricted to this allowlist: `ban`, `ban-ip`, `banlist`, `deop`,
+`difficulty`, `gamemode`, `gamerule`, `kick`, `list`, `op`, `pardon`,
+`pardon-ip`, `save-all`, `save-off`, `save-on`, `say`, `seed`, `time`,
+`weather`, and `whitelist`. Arbitrary shell commands are never executed.
+
+### Server configuration
+
+```text
+/config peer1 server01 motd My-server
+/config peer1 server01 max-players 10
+/config peer1 server01 difficulty normal
+```
+
+The current command syntax accepts a single value without spaces. Restart the
+server after changing a property when Minecraft requires it.
+
+### P2P Minecraft tunnels
+
+```text
+/tunnel peer1 server01
+/tunnel peer1 server01 25566
+/tunnels
+/untunnel 25565
+```
+
+The default local port is `25565`. After opening the tunnel, connect the local
+Minecraft client to `localhost:25565` (or the custom port). The tunnel listens
+only on the local machine, and the P2P control channel does not require an HTTP
+server, domain, or router port-forward.
+
+### Quick two-peer test
+
+On the host peer:
+
+```sh
+STUIP_ACCEPT_MINECRAFT_EULA=TRUE STUIP-ID <private-room>
+```
+
+On the other peer:
+
+```sh
+STUIP-ID <private-room>
+```
+
+Then run:
+
+```text
+/peers
+/create peer1 server01 minecraft
+/start peer1 server01
+/status peer1 server01
+/command peer1 server01 list
+/tunnel peer1 server01 25565
+```
+
+Open Minecraft on the peer that created the tunnel and connect to
+`localhost:25565`.
+
 Before the first production release:
 
 1. Run `npm test` and `npm run test:bare`.
@@ -90,12 +203,7 @@ The manager invokes `mc-manager.sh` and Linux utilities, so the present release
 target is Linux. Windows and macOS installers should not be advertised until the
 server-management layer has platform-specific implementations.
 
-## WSL availability
-
-Hyperswarm handles peer discovery and NAT traversal, so STUIP-ID does not need an
-HTTP server, domain, or router port-forward for its P2P control channel. WSL and
-the Windows host must remain running for this machine to seed the release or host
-a Minecraft server.
+## Keep the release available
 
 To keep the release downloadable, install the included user service:
 
@@ -106,6 +214,4 @@ systemctl --user daemon-reload
 systemctl --user enable --now stuip-id-seeder.service
 ```
 
-If `systemctl --user` is unavailable in WSL, enable systemd in `/etc/wsl.conf`,
-restart WSL from PowerShell with `wsl --shutdown`, and rerun the commands. A VPS
-or GitHub-based Pear publishing is preferable when 24/7 availability is needed.
+Keep at least one trusted seeder online so new peers can install the release.
