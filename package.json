@@ -17,6 +17,9 @@
     "bare-process": "^4.5.1",
     "bare-readline": "^1.3.1",
     "bare-subprocess": "^6.1.0",
-    "hyperswarm": "^4.17.0"
+    "hyperswarm": "^4.17.0",
+    "bare": "^1.31.2"
+  },
+  "devDependencies": {
   }
 }

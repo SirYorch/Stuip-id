@@ -1,7 +1,7 @@
 import b4a from 'b4a'
 
 export const PROTOCOL_VERSION = 1
-export const MAX_MESSAGE_BYTES = 64 * 1024
+export const MAX_MESSAGE_BYTES = 64 * 8192
 
 export function encodeMessage (message) {
   return b4a.from(`${JSON.stringify(message)}\n`)
