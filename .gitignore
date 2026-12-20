@@ -37,3 +37,8 @@ core.*
 
 servers
 test
+
+# Rust CLI 
+
+target
+Cargo.lock
