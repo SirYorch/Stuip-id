@@ -68,7 +68,10 @@ STUIP_ACCEPT_MINECRAFT_EULA=TRUE STUIP-ID <private-room>
 
 Start STUIP-ID on every authorized Linux machine with the same private room.
 The machine that will create and run Minecraft servers must accept the EULA as
-shown above. Once the peers connect, use `/peers` to see their IDs and local
+shown above. An optional second argument gives the peer a unique name, such as
+`STUIP-ID <private-room> serverPrincipal`, which can then be used in commands.
+
+Once the peers connect, use `/peers` to see their IDs and local
 aliases (`peer1`, `peer2`, ...). A full peer ID, an unambiguous ID prefix, or an
 alias can be used in the commands below.
 

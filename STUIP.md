@@ -18,6 +18,10 @@ On both Linux laptops, from the project directory, use the same room name:
 npm start -- hackathon-room
 ```
 
+Optionally pass a unique peer name as a second argument (for example
+`npm start -- hackathon-room serverPrincipal`). The name can then be used in
+place of `peerN` or an ID prefix, e.g. `/status serverPrincipal server01`.
+
 Each terminal prints connected peer IDs. Request a remote Minecraft server
 status using the full ID or an unambiguous prefix:
 

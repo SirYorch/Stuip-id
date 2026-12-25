@@ -55,10 +55,20 @@ const roomId = topic
   .toString('hex')
   .slice(0, 8)
 
+// Human-chosen identifier for this peer (e.g. "serverPrincipal"). It is sent
+// to every peer in JOIN and can be used in commands instead of peerN or an ID.
+const NAME_PATTERN = /^[A-Za-z0-9_-]{1,32}$/
+const selfName = process.argv[3] ?? `Peer-${shortSelfId}`
+if (!NAME_PATTERN.test(selfName)) {
+  console.error('Peer name may only contain letters, numbers, _ and - (max 32)')
+  process.exit(1)
+}
+
 // Deliberately unlimited: a room may contain any number of peer connections.
 const connections = new Set()
 const connectionsByPeerId = new Map()
 const peerAliases = new Map()
+const peerNames = new Map() // peerId -> unique name announced in JOIN
 let shuttingDown = false
 const stuip = new StuipId({
   connections: connectionsByPeerId,
@@ -105,9 +115,19 @@ function showPeers() {
   console.log('\nConnected Peers:')
   for (const [alias, id] of peerAliases) {
     const you = id === selfId ? ' [YOU]' : ''
-    console.log(`- ${alias}: ${id.slice(0, 8)}${you}`)
+    const name = id === selfId ? selfName : peerNames.get(id)
+    const label = name ? ` (${name})` : ''
+    console.log(`- ${alias}${label}: ${id.slice(0, 8)}${you}`)
   }
   console.log()
+}
+
+function nameInUse(name, exceptPeerId) {
+  if (name === selfName) return true
+  for (const [peerId, existing] of peerNames) {
+    if (peerId !== exceptPeerId && existing.toLowerCase() === name.toLowerCase()) return true
+  }
+  return false
 }
 
 function addPeerAlias(peerId) {
@@ -119,6 +139,11 @@ function addPeerAlias(peerId) {
 
 function resolvePeer(nameOrPrefix) {
   if (!nameOrPrefix) return { error: 'Peer is required' }
+  for (const [peerId, name] of peerNames) {
+    if (name.toLowerCase() === nameOrPrefix.toLowerCase() && connectionsByPeerId.has(peerId)) {
+      return { peerId }
+    }
+  }
   const aliased = peerAliases.get(nameOrPrefix.toLowerCase())
   if (aliased && connectionsByPeerId.has(aliased)) return { peerId: aliased }
 
@@ -136,6 +161,7 @@ console.log()
 console.log(`[ROOM] ${room}`)
 console.log(`[ROOM ID] ${roomId}`)
 console.log(`[SELF] ${shortSelfId}`)
+console.log(`[NAME] ${selfName}`)
 console.log('[SWARM] Joining room...')
 console.log('[DISCOVERY] Searching for peers...')
 console.log()
@@ -170,7 +196,13 @@ swarm.on('connection', (conn, info) => {
           conn.destroy()
           return
         }
-        console.log(`[SESSION] ${shortPeerId} joined`)
+        const name = message.payload?.name
+        if (typeof name === 'string' && NAME_PATTERN.test(name) && !nameInUse(name, peerId)) {
+          peerNames.set(peerId, name)
+          console.log(`[SESSION] ${shortPeerId} joined as ${name}`)
+        } else {
+          console.log(`[SESSION] ${shortPeerId} joined (name missing, invalid or already in use)`)
+        }
       } else if (message.type === 'TUNNEL_OPEN') {
         const { streamId, serverId } = message
         if (typeof streamId !== 'string' || typeof serverId !== 'string') {
@@ -291,13 +323,15 @@ swarm.on('connection', (conn, info) => {
   send(conn, {
     type: 'JOIN',
     playerId: selfId,
-    payload: { name: `Peer-${shortSelfId}` }
+    payload: { name: selfName }
   })
 
   conn.on('close', () => {
     connections.delete(conn)
     if (connectionsByPeerId.get(peerId) === conn) connectionsByPeerId.delete(peerId)
     const peerAlias = [...peerAliases].find(([, id]) => id === peerId)?.[0]
+    const peerName = peerNames.get(peerId)
+    peerNames.delete(peerId)
     for (const [alias, id] of peerAliases) {
       if (id === peerId) peerAliases.delete(alias)
     }
@@ -326,7 +360,7 @@ swarm.on('connection', (conn, info) => {
     }
 
     console.log()
-    console.log(`[DISCONNECT] ${peerAlias || shortPeerId}`)
+    console.log(`[DISCONNECT] ${peerName || peerAlias || shortPeerId}`)
     console.log(`[NETWORK] ${connections.size} peer(s) connected`)
     console.log()
   })
@@ -354,6 +388,7 @@ discovery.flushed()
   })
 
 console.log('[SWARM] Started ✓')
+console.log('[INPUT] <peer> = peer name (e.g. serverPrincipal), peerN alias, or ID prefix')
 console.log('[INPUT] /status|/start|/stop|/restart <peer> <server>')
 console.log('[INPUT] /create <peer> <server> <template.jar>')
 console.log('[INPUT] /list <peer> | /delete <peer> <server>')

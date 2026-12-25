@@ -181,7 +181,6 @@ draw_line() {
 
 SERVERS=(
     "Minecraft"
-    "Terraria"
     "Valheim"
 )
 
@@ -314,10 +313,6 @@ select_server() {
             ;;
 
         1)
-            # Terraria
-            ;;
-
-        2)
             # Valheim
             ;;
 
