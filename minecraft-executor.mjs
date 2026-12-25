@@ -1,6 +1,6 @@
-import fs from 'bare-fs'
-import { fileURLToPath } from 'bare-url'
-import { spawn } from 'bare-subprocess'
+import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { spawn } from 'node:child_process'
 import { actionArguments, validateActionRequest } from './stuip-actions.mjs'
 
 const DEFAULT_TIMEOUT_MS = 15_000

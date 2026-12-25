@@ -1,7 +1,7 @@
 # STUIP-ID
 
 STUIP-ID is a terminal P2P manager for creating and operating self-hosted game
-servers. It runs on [Bare](https://bare.pears.com/) and connects peers through
+servers. The peer process runs on Node.js and connects peers through
 Hyperswarm without accepting arbitrary remote shell commands.
 
 The current implementation manages Minecraft servers on Linux. See
@@ -9,8 +9,8 @@ The current implementation manages Minecraft servers on Linux. See
 
 ## Local development
 
-Requirements: Node.js/npm for dependency installation, Bare for execution,
-Bash, Java, `curl`, `jq`, and optionally `tmux` for Minecraft server sessions.
+Requirements: Node.js and npm, Rust (cargo), Bash, Java, `curl`, `jq`, and
+optionally `tmux` for Minecraft server sessions.
 
 On CachyOS/Arch Linux:
 
@@ -63,6 +63,38 @@ peer explicitly with:
 ```sh
 STUIP_ACCEPT_MINECRAFT_EULA=TRUE STUIP-ID <private-room>
 ```
+
+## Terminal UI (ratatui)
+
+Run the TUI from the project directory. It starts `node peer.mjs` itself and
+talks to it over stdin/stdout (JSON lines):
+
+```sh
+cargo run -- <private-room> [peer-name]
+```
+
+Environment overrides: `STUIP_PEER_CMD` (default `node`) and
+`STUIP_PEER_SCRIPT` (default `peer.mjs`).
+
+Layout: the logo is at the top; the command list is on the left; the server
+block (room name, room ID, connected users) is top-right; the user block (name,
+ID, peer) is bottom-right.
+
+Controls:
+
+| Key | Block selection (`BLOCKS`) | Inside a block (`INSIDE`) |
+| --- | --- | --- |
+| `h` / `l` | move to the command block / right column | — |
+| `j` / `k` | move between blocks (Server ↔ User) | move through items |
+| `Enter` | enter the block | run or open the selected item |
+| `Esc` | — | step back: clears a search, removes the last chosen argument, returns to the command list, then to block selection |
+| `/` | — | search inside the block; `n` / `N` jump to the next / previous match |
+| `g` / `G` | — | first / last item |
+| `q` | quit | — |
+
+Commands are menus. `/stop` asks for a peer, then for one of that peer's
+servers, then runs. `/peers`, `/tunnels` and `/list` show their results.
+Edit your name in the user block and the room in the server block with `Enter`.
 
 ## Interactive commands
 
@@ -182,7 +214,7 @@ Open Minecraft on the peer that created the tunnel and connect to
 
 Before the first production release:
 
-1. Run `npm test` and `npm run test:bare`.
+1. Run `npm test`.
 2. Run `npm run release:build`.
 3. Inspect with `pear stage --dry-run pear://sj1448yk9p4wg9rzffabfyy9de3hhufepur1pek8pw4nk73gik7y ./dist`.
 4. Publish with `pear stage pear://sj1448yk9p4wg9rzffabfyy9de3hhufepur1pek8pw4nk73gik7y ./dist`.

@@ -1,15 +1,14 @@
 # Stuip-id
 
-Stuip-id runs on Bare and sends structured server-management intentions over
-Hyperswarm. Remote peers never provide a shell command.
+Stuip-id runs its peer process on Node.js and sends structured server-management
+intentions over Hyperswarm. Remote peers never provide a shell command.
 
 ## Run two peers
 
-Install dependencies and Bare once:
+Install dependencies once:
 
 ```sh
 npm install
-npm install -g bare
 ```
 
 On both Linux laptops, from the project directory, use the same room name:

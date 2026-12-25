@@ -1,4 +1,4 @@
-import crypto from 'bare-crypto'
+import crypto from 'node:crypto'
 import { validateActionRequest } from './stuip-actions.mjs'
 
 const REQUEST_ID_PATTERN = /^[a-f0-9]{32}$/

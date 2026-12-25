@@ -4,22 +4,14 @@
   "description": "Server TUI Peer-to-peer manager for home servers",
   "main": "peer.mjs",
   "scripts": {
-    "start": "bare peer.mjs",
+    "start": "node peer.mjs",
     "test": "node --test"
   },
   "keywords": [],
   "type": "commonjs",
   "dependencies": {
     "b4a": "^1.8.1",
-    "bare-crypto": "^1.15.3",
-    "bare-fs": "^4.8.0",
-    "bare-path": "^3.1.1",
-    "bare-process": "^4.5.1",
-    "bare-readline": "^1.3.1",
-    "bare-subprocess": "^6.1.0",
-    "hyperswarm": "^4.17.0",
-    "bare": "^1.31.2"
+    "hyperswarm": "^4.17.0"
   },
-  "devDependencies": {
-  }
+  "devDependencies": {}
 }
